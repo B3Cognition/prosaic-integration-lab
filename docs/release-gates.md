@@ -7,6 +7,10 @@ image for the required real-stack gates. The witness exercises Runtime 0.9.31's
 required default with the published Harness 0.9.22 wheels. The manifest also
 pins Core 0.5.1, Runtime recorder 0.3.0, and Harness store 0.4.6.
 
+Release manifest changes also run the [conversation performance benchmark](conversation-performance.md)
+with the scripted loopback provider. Use the workflow summary to compare send
+latency across SDK releases. Timing is reported without a release threshold.
+
 After the four required cells pass, dispatch **Publish Lab Linux images** on
 `main`. It builds native AMD64 and ARM64 images from the checksummed manifest.
 Each architecture passes the Bubblewrap witness before upload. The workflow
