@@ -5,6 +5,7 @@ import pytest
 import yaml
 
 from lab_runner.conversation_performance import MAX_TURNS, run_conversation
+from lab_runner import conversation_performance as workload
 from scripts import conversation_performance as benchmark
 
 
@@ -80,3 +81,38 @@ def test_summary_uses_paired_turn_and_session_medians():
     assert report['current']['turns'][1] == {
         'turn': 2, 'medianElapsedNs': 200, 'medianSnapshotBytes': 200,
     }
+
+
+def test_store_comparison_rotates_sdk_and_store_order():
+    matrix = [('baseline', 'file'), ('current', 'file'),
+              ('current', 'postgres'), ('baseline', 'postgres')]
+    orders = [benchmark.sample_order(index, ('file', 'postgres')) for index in range(4)]
+    assert orders[0] == matrix
+    for position in range(4):
+        assert {order[position] for order in orders} == set(matrix)
+    assert benchmark.sample_order(1, ('file',)) == [('current', 'file'), ('baseline', 'file')]
+
+
+def test_store_summary_compares_each_sdk_independently():
+    runs = [
+        {'case': case, 'store': store, 'turns': [
+            {'elapsedNs': duration, 'snapshotBytes': 100},
+            {'elapsedNs': duration * 2, 'snapshotBytes': 200},
+        ]}
+        for store, case, duration in [
+            ('file', 'baseline', 100), ('file', 'current', 40),
+            ('postgres', 'baseline', 50), ('postgres', 'current', 45),
+        ]
+    ]
+    summary = benchmark.summarize_by_store(runs, ('file', 'postgres'))
+    assert summary['file']['baseline']['medianSessionElapsedNs'] == 300
+    assert summary['postgres']['baseline']['medianSessionElapsedNs'] == 150
+    assert summary['file']['current']['medianSessionElapsedNs'] == 120
+    assert summary['postgres']['current']['medianSessionElapsedNs'] == 135
+
+
+@pytest.mark.parametrize('dsn', ['host=192.0.2.5', 'host=127.0.0.1 hostaddr=192.0.2.5',
+                                 'host=127.0.0.1,192.0.2.5', 'service=somewhere host=127.0.0.1'])
+def test_postgres_benchmark_refuses_non_loopback_or_indirect_connections(dsn):
+    with pytest.raises(ValueError, match='explicit loopback'):
+        workload.postgres_admin_dsn(dsn)
