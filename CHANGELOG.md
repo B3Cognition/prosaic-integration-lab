@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Pin Lab source builds to the published Runtime 0.9.31 and Harness 0.9.22 wheels.
+
 ## 0.9.21
 
 - Add the experimental [bounded coordination blueprint](docs/bounded-coordination.md) for two independent Harness runs under one shared Runtime budget, with scoped evidence and receipt-only recovery.

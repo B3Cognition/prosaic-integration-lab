@@ -6,6 +6,8 @@ import shutil
 import subprocess
 import sys
 
+from prosaic_integration_lab.catalogue_ontology import ONTOLOGY_TRAINS
+
 
 def test_public_container_snapshot_can_copy_and_admit_all_feature_blueprints(tmp_path):
     root=Path(__file__).resolve().parents[2]
@@ -52,7 +54,8 @@ else:
     assert 'Core 0.5.1rc1 and Harness 0.9.17rc1' in explicit.stderr
 '''
     pair = (version('b3-prosaic'), version('b3-prosaic-harness'))
-    profile = 'released-ontology' if pair in {('0.5.1','0.9.18'), ('0.5.1','0.9.20')} else 'historical'
+    published_pairs = {(train['b3-prosaic'], train['b3-prosaic-harness']) for train in ONTOLOGY_TRAINS}
+    profile = 'released-ontology' if pair in published_pairs else 'historical'
     result=subprocess.run([sys.executable,'-I','-c',script,str(snapshot),str(tmp_path/'copied'),profile],
         cwd=tmp_path,capture_output=True,text=True,timeout=30)
     assert result.returncode==0,result.stderr
