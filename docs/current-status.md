@@ -2,8 +2,8 @@
 
 ## Published SDK pins for Lab source builds
 
-The active manifest selects Runtime 0.9.28 and Harness PostgreSQL 0.4.6 alongside
-Core 0.5.1, Harness 0.9.20, and the Runtime recorder 0.3.0. The
+The active manifest selects Runtime 0.9.31 and Harness 0.9.22 alongside
+Core 0.5.1, the Runtime recorder 0.3.0, and Harness PostgreSQL 0.4.6. The
 [guarded recovery blueprint](guarded-recovery.md) covers the required-tool
 repro on both synthetic provider protocols.
 

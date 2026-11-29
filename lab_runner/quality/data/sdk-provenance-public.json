@@ -7,8 +7,8 @@
     },
     {
       "distribution": "b3-prosaic-runtime",
-      "sha256": "9889522ad47ccb3a34dbea9a05c4d3bb97049da5e3e767ff1a79eaf930b06c4f",
-      "version": "0.9.28"
+      "sha256": "fe4f2e4f7ab646bf514c4812d18304e0fc53fd1382f8ab6a717afcbd42fb0464",
+      "version": "0.9.31"
     },
     {
       "distribution": "b3-prosaic-runtime-postgres",
@@ -17,8 +17,8 @@
     },
     {
       "distribution": "b3-prosaic-harness",
-      "sha256": "cc6fb7275ee491a07499c7ebaec12f98341c0477fd5940f468a8a5180301358d",
-      "version": "0.9.20"
+      "sha256": "8755f1806c97e9d05c27c2bb901dbf0beacc299c79b621887923fe92c74c6c1f",
+      "version": "0.9.22"
     },
     {
       "distribution": "b3-prosaic-harness-postgres",
@@ -26,6 +26,6 @@
       "version": "0.4.6"
     }
   ],
-  "manifestDigest": "fa44a7c79b2176044828e8ed55c237f7603098086b049f8361e0ec8359fd0734",
+  "manifestDigest": "3c38ad4ee3ca10c0b0b79dc57cca417136c3913b2c870166a5b5e40afdc46f13",
   "version": 1
 }

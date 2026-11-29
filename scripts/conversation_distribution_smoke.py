@@ -175,7 +175,10 @@ def consume(wheel,*,directory,manifest,wheels,lock,environment):
     pip=[python,'-I','-m','pip','--isolated','--no-input','--keyring-provider','disabled']
     run([*pip,'install','--index-url',public.INDEX,'--require-hashes','-r',lock],
         directory=directory,environment=environment)
-    from lab_runner.gates import CURRENT_RELEASE_TRAIN, ONTOLOGY_TRAINS, SANDBOX_RELEASE_TRAIN, supports_mcp_client
+    from lab_runner.gates import supports_mcp_client
+    from prosaic_integration_lab.catalogue_ontology import (
+        CURRENT_RELEASE_TRAIN, GUARDED_RECOVERY_RELEASE_TRAIN, ONTOLOGY_TRAINS, SANDBOX_RELEASE_TRAIN,
+    )
     selected=json.loads(manifest.read_bytes())
     versions = {item['distribution']: item['version'] for item in selected['artifacts']}
     released_ontology = versions in ONTOLOGY_TRAINS and 'candidate_lineage' not in selected
@@ -257,6 +260,7 @@ def consume(wheel,*,directory,manifest,wheels,lock,environment):
         report = directory / 'catalogue-ontology.xml'
         ontology_profile = {
             CURRENT_RELEASE_TRAIN['b3-prosaic-runtime']: 'released-current',
+            GUARDED_RECOVERY_RELEASE_TRAIN['b3-prosaic-runtime']: 'released-guarded-recovery',
             SANDBOX_RELEASE_TRAIN['b3-prosaic-runtime']: 'released-sandbox',
         }.get(versions['b3-prosaic-runtime'], 'released')
         run([python, '-I', '-B', '-m', 'pytest', '-o', 'pythonpath=', '-q',
