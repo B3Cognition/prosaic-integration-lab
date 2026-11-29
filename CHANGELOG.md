@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.24
+
+- Compare PostgreSQL and file-backed conversations in CI with the same scripted loopback provider.
+- See the [0.9.24 release notes](docs/release-0.9.24.md).
+
 ## 0.9.23
 
 - Track file-backed conversation latency across published SDK releases in CI with the scripted loopback provider.
