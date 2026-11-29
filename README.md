@@ -1,7 +1,8 @@
 # Prosaic integration lab
 
-Lab **0.9.22** uses Runtime **0.9.31** and Harness **0.9.22**. See the
-[0.9.22 release notes](docs/release-0.9.22.md) for the exact SDK family.
+Lab **0.9.23** adds a conversation performance benchmark to CI using Runtime
+**0.9.31** and Harness **0.9.22**. See the
+[0.9.23 release notes](docs/release-0.9.23.md) for the workload and SDK family.
 
 Lab **0.9.21** adds the experimental [bounded coordination blueprint](docs/bounded-coordination.md)
 for two independent Harness runs with a shared Runtime budget, scoped evidence,

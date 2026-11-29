@@ -65,6 +65,10 @@ unloads the temporary AppArmor profile on exit.
 
 ## Lab package release notes
 
+Lab 0.9.23 adds a CI benchmark for file-backed conversation latency across
+published SDK releases.
+[Release notes](release-0.9.23.md) · [Release downloads and qualified image digests](https://github.com/B3Cognition/prosaic-integration-lab/releases/tag/v0.9.23)
+
 Lab 0.9.22 adopts the published Runtime 0.9.31 and Harness 0.9.22 wheels.
 [Release notes](release-0.9.22.md) · [Release downloads and qualified image digests](https://github.com/B3Cognition/prosaic-integration-lab/releases/tag/v0.9.22)
 

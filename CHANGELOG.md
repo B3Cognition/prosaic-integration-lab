@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.23
+
+- Track file-backed conversation latency across published SDK releases in CI with the scripted loopback provider.
+- See the [0.9.23 release notes](docs/release-0.9.23.md).
+
 ## 0.9.22
 
 - Pin Lab source builds to the published Runtime 0.9.31 and Harness 0.9.22 wheels.
