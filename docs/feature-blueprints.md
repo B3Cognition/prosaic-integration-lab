@@ -100,6 +100,7 @@ follow-up, sub-agents. [Cerebro backlog](https://github.com/B3Cognition/prosaic-
 - [Native and unified profile pools](unified-runtime-pools.md), including bounded synthetic fallback and no replay after partial work.
 - [Guarded conversations and catalogue tools](rule-admission.md), with file/PG recovery and explicit host guard registration.
 - [Conversation, interpretation and recovery](conversations.md), with trusted host identity and explicit uncertain-call handling.
+- [Conversation performance](conversation-performance.md), with a released-wheel comparison using the local provider fixture.
 - [Sandboxed tools](sandboxed-tools.md), including the [Linux image policy and installed CLI witness](sandboxed-tools.md#qualify-the-linux-image).
 - [Typed evidence](typed-handoffs.md) and [scoped memory](scoped-memory-context.md), each retaining its own verification limits.
 

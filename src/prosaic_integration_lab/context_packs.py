@@ -47,7 +47,7 @@ def scenario(kind, *, outcome='complete', allow_partial=False, conflict=False, r
     return bindings,ContextPacker().compose(spec,snapshot)
 
 
-def conversation(bindings,store,url, *, reader=None):
+def conversation(bindings,store,url, *, reader=None, tool_rounds=1):
     import prosaic_runtime as runtime
     from prosaic_harness import Conversation,ConversationBindings,ConversationPolicy,ConversationScope
     tools={'read_context_item':reader.as_tool()} if reader else {}
@@ -57,7 +57,7 @@ def conversation(bindings,store,url, *, reader=None):
         features={'streaming':False})},{},'local',frozenset(tools))
     binding=ConversationBindings(artifact,version='lab-context-pack-1',config=config,policy=ConversationPolicy(),
         custom_tools=tools,context_packs=bindings,run_policy=runtime.RunPolicy(allowed_tools=frozenset(tools),
-            max_provider_requests=2 if reader else 1,max_tool_calls=1 if reader else 0))
+            max_provider_requests=tool_rounds+1 if reader else 1,max_tool_calls=tool_rounds if reader else 0))
     scope=ConversationScope(bindings.scope.namespace,'sandbox','context-pack-lab','tenant-a','actor-a')
     return Conversation(binding,store=store,scope=scope)
 

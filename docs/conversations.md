@@ -1,5 +1,8 @@
 # Conversation adoption
 
+The [conversation performance benchmark](conversation-performance.md) measures
+turn latency as session history grows, using a scripted local provider.
+
 The active released manifest uses published Runtime 0.9.3/recorder 0.3.0 and
 Harness 0.8.2/store 0.3.0, with Core 0.4.1. Runtime 0.9.3 fixes durable provider
 timeout receipts; see the [patch verification](verification/conversation-timeout-patch-2026-10-14.md).

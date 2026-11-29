@@ -1,0 +1,45 @@
+name: Conversation performance
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: &benchmark_paths
+      - '.github/workflows/conversation-performance.yml'
+      - 'dependencies/releases-pre-runtime-0.9.31.json'
+      - 'dependencies/releases.json'
+      - 'dependencies/requirements.lock'
+      - 'scripts/conversation_performance.py'
+      - 'scripts/verify_public_adoption.py'
+      - 'lab_runner/conversation_performance.py'
+      - 'lab_runner/context_packs.py'
+      - 'src/prosaic_integration_lab/context_packs.py'
+      - 'src/prosaic_integration_lab/dependencies.py'
+      - 'tests/functional/test_conversation_performance.py'
+  push:
+    branches: [main]
+    paths: *benchmark_paths
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Compare published SDKs using the scripted loopback runner
+        run: >-
+          python scripts/conversation_performance.py --repetitions 6
+          --output "$RUNNER_TEMP/conversation-performance.json" --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conversation-performance
+          path: ${{ runner.temp }}/conversation-performance.json
+          if-no-files-found: error
+          retention-days: 90

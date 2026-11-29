@@ -71,9 +71,12 @@ def answer(text):
         'usage':{'prompt_tokens':3,'completion_tokens':2,'total_tokens':5}}
 
 
-def read_answer(citation):
+def read_answer(citation, *, call_id='read-1', pointer=None):
+    arguments = {'citationId': citation}
+    if pointer is not None:
+        arguments['pointer'] = pointer
     return {'model':'synthetic-context-packs','choices':[{'message':{'role':'assistant','content':None,
-        'tool_calls':[{'id':'read-1','type':'function','function':{'name':'read_context_item','arguments':json.dumps({'citationId':citation})}}]},
+        'tool_calls':[{'id':call_id,'type':'function','function':{'name':'read_context_item','arguments':json.dumps(arguments)}}]},
         'finish_reason':'tool_calls'}],'usage':{'prompt_tokens':3,'completion_tokens':2,'total_tokens':5}}
 
 
