@@ -65,6 +65,9 @@ unloads the temporary AppArmor profile on exit.
 
 ## Lab package release notes
 
+Lab 0.9.22 adopts the published Runtime 0.9.31 and Harness 0.9.22 wheels.
+[Release notes](release-0.9.22.md) · [Release downloads and qualified image digests](https://github.com/B3Cognition/prosaic-integration-lab/releases/tag/v0.9.22)
+
 Lab 0.9.21 adds the experimental bounded coordination blueprint for two
 independent Harness runs sharing one Runtime budget.
 [Release notes](release-0.9.21.md) · [Release downloads and qualified image digests](https://github.com/B3Cognition/prosaic-integration-lab/releases/tag/v0.9.21)
