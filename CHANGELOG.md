@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.25
+
+- Make the reasoning receipt sanitization test deterministic when timing digits match the expected answer.
+- See the [0.9.25 release notes](docs/release-0.9.25.md).
+
 ## 0.9.24
 
 - Compare PostgreSQL and file-backed conversations in CI with the same scripted loopback provider.
