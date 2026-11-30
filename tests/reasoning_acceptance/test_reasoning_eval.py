@@ -1,5 +1,6 @@
 """Reasoning lab consumes actual installed SDK transports, without live models."""
 import json
+from types import SimpleNamespace
 import pytest
 
 
@@ -77,10 +78,13 @@ def test_invalid_live_options_fail_before_loading_private_config(tmp_path, live,
     assert not (tmp_path / 'allowance.json').exists()
 
 
-def test_live_fixture_retains_allowance_and_sanitizes_receipt(tmp_path):
-    from lab_runner.reasoning_eval import run_live
+def test_live_fixture_retains_allowance_and_sanitizes_receipt(tmp_path, monkeypatch):
+    from lab_runner.reasoning_eval import execution, run_live
     from lab_runner.reasoning_eval.fixtures import api_fixture
     import yaml
+    # Force the fixture's answer digits to occur in both numeric timings.
+    ticks = iter((0.0, 0.423, 0.423, 0.846))
+    monkeypatch.setattr(execution, 'time', SimpleNamespace(monotonic=lambda: next(ticks)))
     with api_fixture() as (url, requests):
         config = tmp_path / 'runtime.yml'
         config.write_text(yaml.safe_dump({'default_profile': 'gemma', 'allowed_tools': [],
@@ -94,7 +98,13 @@ def test_live_fixture_retains_allowance_and_sanitizes_receipt(tmp_path):
         assert all(r['answerCorrect'] and r['formatCorrect'] for r in report['samples'])
         assert all(r['providerRequests'] == 1 for r in report['samples'])
         assert report['allowance']['remaining'] == 0
-        text = json.dumps(report)
+        assert [sample['durationMs'] for sample in report['samples']] == [423.0, 423.0]
+        # Check the rest of the receipt for leaks after validating the numeric timings.
+        samples_without_timings = [
+            {key: value for key, value in sample.items() if key != 'durationMs'}
+            for sample in report['samples']
+        ]
+        text = json.dumps({**report, 'samples': samples_without_timings})
         assert url not in text and '423' not in text and 'modulo' not in text
         exhausted = run_live(**options)
         assert exhausted['passed'] is False and exhausted['failureReason'] == 'allowance_exhausted'
