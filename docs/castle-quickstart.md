@@ -1,4 +1,4 @@
-# Castle memory: start here
+# Historical Cognitive Castle candidate walkthrough
 
 This guide covers the earlier Cognitive Castle candidate and its qualification.
 For the independent provider, use the
