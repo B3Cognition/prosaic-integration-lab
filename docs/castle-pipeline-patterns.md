@@ -24,6 +24,7 @@ hashes and provenance, separate from the historical Lab candidate manifest.
 
 ```sh
 CASTLE_WORK="$(mktemp -d)"
+CASTLE_WORK="$(cd "$CASTLE_WORK" && pwd -P)"
 CASTLE_SRC="$CASTLE_WORK/prosaic-castle"
 git init "$CASTLE_SRC"
 git -C "$CASTLE_SRC" fetch --depth 1 https://github.com/B3Cognition/prosaic-castle.git d684bc613ead86755464c878d596dfdea6ad7025
