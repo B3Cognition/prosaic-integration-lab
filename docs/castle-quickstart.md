@@ -1,5 +1,9 @@
 # Castle memory: start here
 
+For a first run using only public source, see the
+[Castle pipeline patterns](castle-pipeline-patterns.md#recall-a-decision-from-a-pipeline).
+This guide covers the separate Lab provider candidate and its review workflow.
+
 Castle lets a workflow recall **material you previously imported**: project
 notes, source files and exported development conversations. Prosaic selects
 relevant evidence, saves an exact copy, and lets Harness resume from that copy.
