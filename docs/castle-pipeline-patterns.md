@@ -14,8 +14,10 @@ base install supplies all its Castle code. SUE is a separate pilot.
 
 ## Try scoped recall with synthetic notes
 
-Use Python 3.12 and a POSIX shell on macOS or Linux. The packages are unpublished
-candidates. These commands build them from a pinned public source revision.
+Use Python 3.12 and a POSIX shell on macOS 12+ with native Apple Silicon
+Python, or on Linux AMD64/ARM64 with glibc 2.28 or later. These are the platforms
+with matching native dependencies for the walkthrough. The commands build
+unpublished candidates from a pinned public source revision.
 The builder compares the direct and sdist-rebuilt wheel payloads and records
 their SHA-256 hashes in `qualification.json`. These builds have their own
 hashes and provenance, separate from the historical Lab candidate manifest.
