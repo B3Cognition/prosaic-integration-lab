@@ -167,6 +167,28 @@ def test_unrelated_finding_exhausts_bounded_attempts_without_acceptance(tmp_path
         controller.resume();assert len(provider.requests) == 4
 
 
+@pytest.mark.parametrize('declared', [True, False])
+def test_revised_review_retry_names_the_declared_field_that_failed(tmp_path, declared):
+    """schema_feedback: declared_paths names a declared key in the retry; without it the path stays opaque."""
+    import yaml
+    from prosaic_harness import Harness
+    project = copied(tmp_path, 'revision-review');checks = runpy.run_path(str(project / 'checks.py'))
+    if not declared:
+        document = yaml.safe_load((project / 'workflow.yml').read_text())
+        del document['steps']['revised_review']['schema_feedback']
+        (project / 'workflow.yml').write_text(yaml.safe_dump(document))
+    with scripted_provider() as provider:
+        graph = workflow(project, provider);first_two(provider)
+        provider.queue_text(json.dumps({'findings': [{'insight_id': 'B', 'text': 5}]}))
+        provider.queue_text(json.dumps({'findings': [{'insight_id': 'B', 'text': 'changed'}]}))
+        state = Harness(graph, tmp_path / 'run', validators=checks['validators']()).run(ORIGINAL)
+        assert state['status'] == 'waiting' and len(provider.requests) == 4
+        assert state['outputs']['revised_review']['findings'] == [{'insight_id': 'B', 'text': 'changed'}]
+        retry = json.dumps(provider.requests[-1])
+        expected = '$.findings[0].text' if declared else '$.*[0].*'
+        assert f'{expected}: type validation failed' in retry
+
+
 def test_changed_copied_validator_refuses_saved_run_without_new_call(tmp_path):
     from prosaic_harness import Harness
     project = copied(tmp_path, 'revision-review');checks = runpy.run_path(str(project / 'checks.py'))
@@ -295,6 +317,33 @@ def test_fee_blueprint_refuses_invented_suffix_fees_on_both_wires(tmp_path, wire
         turn = runtime.turn(host.compose(project), message='What is the fee for CAT-0001?', policy=host.policy())
         assert turn.result.exit_code == 0 and turn.rules_violated == ('subagents/catalogue-desk.md:12:value_in_tool_output',)
         assert len(provider.requests) == 3 and turn.result.stdout == 'The fee is EUR 0.40 per day.'
+
+
+def rule_feedback(request):
+    """Runtime's retry feedback envelope from the last request message, on either wire."""
+    content = request['messages'][-1]['content']
+    if not isinstance(content, str):
+        content = ''.join(block.get('text', '') for block in content)
+    return json.loads(content.split('\n', 1)[1])['ruleFeedback']
+
+
+@pytest.mark.parametrize('wire', ['openai-compatible', 'anthropic'])
+def test_catalogue_blueprint_checks_bare_counts_and_percentages_on_both_wires(tmp_path, wire):
+    """The value rule uses numbers="all": an invented count and share are retried, the grounded answer is admitted."""
+    from lab_runner.rule_admission.blueprint import host
+    project = copied(tmp_path, 'rule-admission')
+    grounded = 'The Atlas of Invented Rivers has 4 copies, and 75% of them are on loan.'
+    with scripted_provider(wire) as provider:
+        config = host.load_config(project / 'runtime.yml', base_url=provider.url);name = config.default_profile
+        config = replace(config, profiles={**config.profiles, name: replace(config.profiles[name], provider=wire)})
+        runtime = host.build_runtime(config, project=project)
+        provider.queue_calls(('search', 'catalogue_search', {'query': 'Invented Rivers'}))
+        provider.queue_text('The Atlas of Invented Rivers has 9 copies, and 60% of them are on loan.')
+        provider.queue_text(grounded)
+        turn = runtime.turn(host.compose(project), message='How many copies of the Atlas do you hold?', policy=host.policy())
+        assert turn.result.exit_code == 0 and turn.rules_violated == ('subagents/catalogue-desk.md:12:value_in_tool_output',)
+        assert len(provider.requests) == 3 and turn.result.stdout == grounded
+        assert rule_feedback(provider.requests[2])['violations'][0]['refusedValues'] == ['9', '60%']
 
 
 def test_cap_example_prints_limits_without_contacting_the_endpoint(tmp_path):

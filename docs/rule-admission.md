@@ -83,6 +83,7 @@ cp -R "$LAB_RULES_BLUEPRINT" src/yourapp/catalogue_desk
 | | Builder cache: dangling or live symlinks refused and never written through; bytes that differ from the manifest refused; a missing build backend refused before any fetch | `test_candidate_builder.py` |
 | | Harness: the floor, host registrations, before-tool repair, composed after-tool failure, retry exhaustion, private rule receipts, reopen/replay and saved-receipt recovery on both wires | `test_harness.py` |
 | | Independent malformed-source and strict-sign regressions through Harness, plus three explicit magnitude controls | `test_value_source_regressions.py` |
+| | `numbers="all"`: an invented count and percentage are retried with only `9` and `60%` echoed, and a grounded count and share are admitted on the first answer | `test_actions.py` |
 
 Turns that are compared byte for byte use a fixed public `InvocationScope`,
 because Runtime derives opaque tool-call ids from it. Runtime's own untagged

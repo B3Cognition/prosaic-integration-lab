@@ -5,6 +5,17 @@ installed-SDK acceptance test and a linked guide. The release checklist and
 branch review must cover all three before publication. Blueprints use public
 installed APIs; the Lab never supplies a second workflow or model engine.
 
+## Next Lab release (pending Runtime and Harness releases)
+
+These rows need the Runtime and Harness releases that ship the options. They
+do not run on the currently pinned Runtime 0.9.31 and Harness 0.9.22.
+
+| Capability | Copyable blueprint | What the installed test proves |
+| --- | --- | --- |
+| Bare-number value checks | `rule-admission` | `numbers="all"` retries an invented count and percentage with only those figures echoed, and admits the grounded answer, on both provider wires. [Guide](rule-admission.md) |
+| Declared schema paths in retry feedback | `revision-review` | `schema_feedback: declared_paths` names `$.findings[0].text` in the retry; without it the path stays `$.*[0].*` |
+| Stable test fingerprints | `workflow-enforcement` | `stable_fingerprint` is equal across two ephemeral loopback ports in YAML and native modes, while resume on the other port is refused by the production fingerprint. [Guide](workflow-enforcement.md) |
+
 ## Lab 0.9.21 feature map
 
 | Capability | Copyable blueprint | What the installed test proves |

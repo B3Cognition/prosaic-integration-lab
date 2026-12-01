@@ -17,8 +17,8 @@ def test_malformed_sources_and_strict_sign_changes_fail_through_harness(lab, tmp
     tools['loan_terms'] = CustomTool('loan_terms', 'Synthetic lookup', host.RECORD_SCHEMA,
         lambda args: source, 'review-v1')
     project = lab.copy_project(tmp_path, {lab.agent: [
-        ('value_in_tool_output(stage=final, on_violation=retry)',
-         'value_in_tool_output(stage=final, on_violation=fail)')]})
+        ('value_in_tool_output(numbers="all", stage=final, on_violation=retry)',
+         'value_in_tool_output(numbers="all", stage=final, on_violation=fail)')]})
     with scripted_provider(wire) as provider:
         controller, store, scope = open_host(tmp_path, provider, wire, tools=tools, project=project)
         try:

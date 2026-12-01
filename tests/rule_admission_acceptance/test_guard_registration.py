@@ -71,8 +71,8 @@ def test_fix_on_a_guard_that_cannot_repair_is_refused(lab, provider, tmp_path):
     edits = {
         lab.agent: [
             (
-                'value_in_tool_output(stage=final, on_violation=retry)',
-                'value_in_tool_output(stage=final, on_violation=fix)',
+                'value_in_tool_output(numbers="all", stage=final, on_violation=retry)',
+                'value_in_tool_output(numbers="all", stage=final, on_violation=fix)',
             )
         ]
     }

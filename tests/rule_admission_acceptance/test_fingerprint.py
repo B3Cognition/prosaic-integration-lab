@@ -1,6 +1,6 @@
 """5. The rules fingerprint: from TurnResult; binding changes move it, prompt bytes do not."""
 
-VALUES = 'value_in_tool_output(stage=final, on_violation=retry)'
+VALUES = 'value_in_tool_output(numbers="all", stage=final, on_violation=retry)'
 
 
 def happy(lab, provider, **options):
@@ -29,7 +29,7 @@ def test_changing_a_binding_action_changes_the_fingerprint_but_not_one_request_b
 
     original = happy(lab, provider)
     tightened = lab.copy_project(
-        tmp_path, {lab.agent: [(VALUES, 'value_in_tool_output(stage=final, on_violation=fail)')]}
+        tmp_path, {lab.agent: [(VALUES, 'value_in_tool_output(numbers="all", stage=final, on_violation=fail)')]}
     )
     with scripted_provider() as other:
         changed = happy(lab, other, project=tightened)

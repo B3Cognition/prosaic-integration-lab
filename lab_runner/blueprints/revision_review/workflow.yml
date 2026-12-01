@@ -27,6 +27,9 @@ steps:
     inputs: [first_review, revision]
     validators: [review_scope]
     max_attempts: 2
+    # Name the schema field that failed in retry feedback, e.g. $.findings[0].text.
+    # Only keys this schema declares are named; anything else stays $.*.
+    schema_feedback: declared_paths
     next: approval
   approval:
     kind: pause

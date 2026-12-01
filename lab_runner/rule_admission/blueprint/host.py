@@ -22,8 +22,8 @@ COMPANIONS = ('companions/loan-desk.md',)
 TOOLS = ('catalogue_search', 'loan_terms', 'place_loan')
 
 CATALOGUE = {
-    'CAT-0001': {'title': 'Atlas of Invented Rivers', 'shelfMark': 'RIV-12'},
-    'CAT-0002': {'title': 'Handbook of Imaginary Knots', 'shelfMark': 'KNO-07'},
+    'CAT-0001': {'title': 'Atlas of Invented Rivers', 'shelfMark': 'RIV-12', 'copies': 4, 'onLoanShare': 0.75},
+    'CAT-0002': {'title': 'Handbook of Imaginary Knots', 'shelfMark': 'KNO-07', 'copies': 2, 'onLoanShare': 0.5},
 }
 LOAN_TERMS = {'loanDays': 21, 'currency': 'EUR', 'dailyLateFee': 0.4}
 
