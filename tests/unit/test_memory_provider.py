@@ -1,5 +1,6 @@
 import builtins
 import hashlib
+import subprocess
 import sys
 from types import ModuleType
 
@@ -26,6 +27,39 @@ def test_prosaic_castle_demo_uses_independent_worker(tmp_path):
     assert binding["namespace"] == "owner-memory"
     assert binding["allowed_wings"] == ["approved"]
     assert not (tmp_path / "worker_proxy.py").exists()
+
+
+@pytest.mark.parametrize("mutate", [False, True])
+@pytest.mark.parametrize("provider", ["cognitive_castle", "prosaic_castle"])
+def test_castle_preparation_imports_the_selected_provider(
+    tmp_path, monkeypatch, provider, mutate
+):
+    from lab_runner.memory_fixture import prepare_castle
+
+    run = subprocess.run
+    observed_imports = []
+
+    def observe_provider_import(command, **kwargs):
+        # Stop at the first provider import so the unit suite needs no Castle wheel.
+        command[3] = """
+import sys
+
+class ProviderImport:
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname in {"cognitive_castle", "prosaic_castle"}:
+            print(fullname)
+            raise SystemExit(0)
+
+sys.meta_path.insert(0, ProviderImport())
+""" + command[3]
+        result = run(command, **kwargs)
+        observed_imports.append(result.stdout.decode().strip())
+        return result
+
+    monkeypatch.setattr(subprocess, "run", observe_provider_import)
+    options = {"prosaic_castle": True} if provider == "prosaic_castle" else {}
+    prepare_castle(sys.executable, tmp_path, mutate=mutate, **options)
+    assert observed_imports == [provider]
 
 
 @pytest.fixture

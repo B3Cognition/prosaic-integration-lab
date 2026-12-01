@@ -6,11 +6,12 @@ choice, and a reviewed workflow can keep that evidence fixed across a pause.
 
 The worker uses scoped, read-only LanceDB full-text search. Keep
 `prosaic-castle` in its own worker environment and install
-`b3-prosaic-memory-castle` in the Lab host. The worker bundles the retained
-`cognitive_castle` namespace, so installing the original `cognitive-castle`
-distribution in that worker environment causes a file collision. The worker's
-base install supplies all its Castle code. SUE is a separate pilot.
-[Provider setup and compatibility](https://github.com/B3Cognition/prosaic-castle/blob/d684bc613ead86755464c878d596dfdea6ad7025/PROSAIC_CASTLE.md)
+`b3-prosaic-memory-castle` in the Lab host. The worker distribution owns the
+`prosaic_castle` namespace and `prosaic-castle*` commands. It can coexist with
+`cognitive-castle` in the same worker environment and read compatible existing
+palaces. The walkthrough needs only the Prosaic Castle provider. SUE is a
+separate pilot.
+[Provider setup and compatibility](https://github.com/B3Cognition/prosaic-castle/blob/95c29f52d50c1d31544cbc1ebb79963438d8ac66/PROSAIC_CASTLE.md)
 
 ## Try scoped recall with synthetic notes
 
@@ -21,13 +22,15 @@ unpublished candidates from a pinned public source revision.
 The builder compares the direct and sdist-rebuilt wheel payloads and records
 their SHA-256 hashes in `qualification.json`. These builds have their own
 hashes and provenance, separate from the historical Lab candidate manifest.
+Use the physical workspace path returned by `pwd -P` for the worker and
+palace. On macOS, `mktemp` can return a path under the `/var` symlink.
 
 ```sh
 CASTLE_WORK="$(mktemp -d)"
 CASTLE_WORK="$(cd "$CASTLE_WORK" && pwd -P)"
 CASTLE_SRC="$CASTLE_WORK/prosaic-castle"
 git init "$CASTLE_SRC"
-git -C "$CASTLE_SRC" fetch --depth 1 https://github.com/B3Cognition/prosaic-castle.git d684bc613ead86755464c878d596dfdea6ad7025
+git -C "$CASTLE_SRC" fetch --depth 1 https://github.com/B3Cognition/prosaic-castle.git 95c29f52d50c1d31544cbc1ebb79963438d8ac66
 git -C "$CASTLE_SRC" switch --detach FETCH_HEAD
 
 python3.12 -m venv "$CASTLE_WORK/build"

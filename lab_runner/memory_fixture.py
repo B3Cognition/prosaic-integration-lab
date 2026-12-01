@@ -18,11 +18,16 @@ from .stack import command
 
 PREPARE = r"""
 import json,sys
+from importlib import import_module
 from pathlib import Path
-from cognitive_castle.config import CognitiveCastleConfig
-from cognitive_castle.backends.lancedb_backend import LanceDBBackend
-from cognitive_castle.context import PalacePaths
-from cognitive_castle.provider_setup import prepare_provider
+
+package = sys.argv[2]
+CognitiveCastleConfig = import_module(f'{package}.config').CognitiveCastleConfig
+LanceDBBackend = import_module(f'{package}.backends.lancedb_backend').LanceDBBackend
+PalacePaths = import_module(f'{package}.context').PalacePaths
+prepare_provider = import_module(f'{package}.provider_setup').prepare_provider
+mutate = len(sys.argv) > 3
+
 root=Path(sys.argv[1]); root.mkdir(parents=True,exist_ok=True)
 cfgdir=root/'config'; cfgdir.mkdir(exist_ok=True)
 (cfgdir/'config.json').write_text(json.dumps({'embedder_dim':4,'embedder_model':'synthetic','embedding_device':'cpu'}))
@@ -30,9 +35,9 @@ cfg=CognitiveCastleConfig(config_dir=cfgdir)
 backend=LanceDBBackend(cfg=cfg)
 col=backend.get_collection(str(root/'palace'),collection_name='castle_drawers',create=True)
 text='Atlas chose SQLite for offline persistence. 🙂\r\nExact original evidence.\r\n'
-if len(sys.argv)>2: text='Changed source: Atlas now chose PostgreSQL.'
+if mutate: text='Changed source: Atlas now chose PostgreSQL.'
 col.upsert(ids=['own','foreign','partial'],documents=[text,'SQLite foreign secret','SQLite unpublished draft'],
- metadatas=[{'wing':'approved','source_file':'fixture://atlas','representation':'project','source_revision':'v2' if len(sys.argv)>2 else 'v1'},
+ metadatas=[{'wing':'approved','source_file':'fixture://atlas','representation':'project','source_revision':'v2' if mutate else 'v1'},
  {'wing':'denied'},{'wing':'approved','ingest_complete':False}],embeddings=[[0.0]*4]*3)
 backend.close()
 prepare_provider(PalacePaths.resolve(root/'palace'),namespace='owner-memory',config=cfg)
@@ -122,9 +127,10 @@ def model_fixture(status):
             raise RuntimeError("model fixture cleanup failed")
 
 
-def prepare_castle(worker_python, root, *, mutate=False):
+def prepare_castle(worker_python, root, *, mutate=False, prosaic_castle=False):
+    package = "prosaic_castle" if prosaic_castle else "cognitive_castle"
     result = subprocess.run(
-        [worker_python, "-I", "-c", PREPARE, str(root)]
+        [worker_python, "-I", "-c", PREPARE, str(root), package]
         + (["mutate"] if mutate else []),
         env={
             **os.environ,
