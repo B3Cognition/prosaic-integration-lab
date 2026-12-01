@@ -11,9 +11,10 @@ on macOS with Python 3.10 or later. These commands start from a pinned public
 source revision:
 
 ```bash
-git clone https://github.com/B3Cognition/cognitive-castle.git
+git init cognitive-castle
 cd cognitive-castle
-git switch --detach a35e5e7a22e1d9bc718c153ac68e4f536afa4529
+git fetch --depth 1 https://github.com/B3Cognition/cognitive-castle.git a35e5e7a22e1d9bc718c153ac68e4f536afa4529
+git switch --detach FETCH_HEAD
 python3 -m venv .venv
 .venv/bin/python -m pip install '.[memory]'
 .venv/bin/python examples/memory_recall.py --castle "$PWD/.venv/bin/castle"
