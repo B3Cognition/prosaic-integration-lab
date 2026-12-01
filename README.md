@@ -82,7 +82,7 @@ account, API key, local model or Docker.
 | Run my Markdown through real providers | [Connect models](docs/quickstart.md#4-connect-real-models-explicit-opt-in) | Authenticate your profiles, choose permissions and set budgets |
 | Compare providers on the same work | [Benchmark](docs/quickstart.md#5-compare-your-models) | Explicit live opt-in; same tasks/inputs; default 180s or explicit 240s local deadline |
 | Embed this in my application | [Integration map](docs/quickstart.md#6-integrate-the-pieces-in-your-application) | Minimal example, public SDK APIs and host responsibilities |
-| Recall a past decision with an exact quote | [Castle pipeline patterns](docs/castle-pipeline-patterns.md) | macOS source quickstart with synthetic notes, plus the review and resume pattern |
+| Recall a past decision and keep its evidence through review | [Prosaic Castle pipeline patterns](docs/castle-pipeline-patterns.md) | Separate Prosaic Castle worker, synthetic notes and a local review/resume walkthrough |
 
 The chat browser demo currently uses scripted or local/API responses. Unified
 Claude/Codex/local pools are available through the Runtime Python API and CLI,

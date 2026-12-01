@@ -1,8 +1,8 @@
 # Castle memory: start here
 
-For a first run using only public source, see the
-[Castle pipeline patterns](castle-pipeline-patterns.md#recall-a-decision-from-a-pipeline).
-This guide covers the separate Lab provider candidate and its review workflow.
+This guide covers the earlier Cognitive Castle candidate and its qualification.
+For the independent provider, use the
+[Prosaic Castle pipeline walkthrough](castle-pipeline-patterns.md).
 
 Castle lets a workflow recall **material you previously imported**: project
 notes, source files and exported development conversations. Prosaic selects

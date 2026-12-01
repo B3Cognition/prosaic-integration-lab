@@ -11,6 +11,23 @@ from prosaic_integration_lab.identity import Principal
 OWNER = Principal("tenant-a", "alice", "payer-a")
 
 
+def test_prosaic_castle_demo_uses_independent_worker(tmp_path):
+    from lab_runner.memory_fixture import memory_settings
+
+    settings = memory_settings("/absolute/worker/python", tmp_path, prosaic_castle=True)
+    (binding,) = settings["bindings"]
+    assert binding["worker_command"] == [
+        "/absolute/worker/python",
+        "-I",
+        "-m",
+        "prosaic_castle.provider_worker",
+    ]
+    assert binding["profile"] == "memory-fts-v1"
+    assert binding["namespace"] == "owner-memory"
+    assert binding["allowed_wings"] == ["approved"]
+    assert not (tmp_path / "worker_proxy.py").exists()
+
+
 @pytest.fixture
 def adapter(monkeypatch):
     """Optional external SDK boundary; real wheels are exercised in acceptance."""

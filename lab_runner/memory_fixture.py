@@ -139,10 +139,14 @@ def prepare_castle(worker_python, root, *, mutate=False):
         raise RuntimeError("synthetic Castle preparation failed")
 
 
-def memory_settings(worker_python, root):
+def memory_settings(worker_python, root, *, prosaic_castle=False):
     root.mkdir(parents=True, exist_ok=True)
-    proxy = root / "worker_proxy.py"
-    proxy.write_text(WORKER_PROXY)
+    if prosaic_castle:
+        command = [worker_python, "-I", "-m", "prosaic_castle.provider_worker"]
+    else:
+        proxy = root / "worker_proxy.py"
+        proxy.write_text(WORKER_PROXY)
+        command = [worker_python, "-I", str(proxy), str(root / "operations.log")]
     return {
         "enabled": True,
         "bindings": [
@@ -153,13 +157,9 @@ def memory_settings(worker_python, root):
                 "namespace": "owner-memory",
                 "palace_path": str(root / "palace"),
                 "config_path": str(root / "config/config.json"),
-                "worker_command": [
-                    worker_python,
-                    "-I",
-                    str(proxy),
-                    str(root / "operations.log"),
-                ],
+                "worker_command": command,
                 "allowed_wings": ["approved"],
+                "profile": "memory-fts-v1",
                 "startup_timeout": 10,
                 "operation_timeout": 10,
             }

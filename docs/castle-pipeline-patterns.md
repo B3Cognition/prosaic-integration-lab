@@ -1,60 +1,78 @@
-# Castle pipeline patterns
+# Prosaic Castle pipeline patterns
 
-Use Castle when a pipeline needs the exact words behind a past decision. A
-release handoff can cite the original reason for a dependency choice, and a
-workflow with human review can keep that evidence fixed across a pause.
+Use the independent Prosaic Castle provider to retrieve the exact text behind a
+past decision. A release handoff can cite the original reason for a dependency
+choice, and a reviewed workflow can keep that evidence fixed across a pause.
 
-## Recall a decision from a pipeline
+The worker uses scoped, read-only LanceDB full-text search. Keep
+`prosaic-castle` in its own worker environment and install
+`b3-prosaic-memory-castle` in the Lab host. The worker bundles the retained
+`cognitive_castle` namespace, so installing the original `cognitive-castle`
+distribution in that worker environment causes a file collision. The worker's
+base install supplies all its Castle code. SUE is a separate pilot.
+[Provider setup and compatibility](https://github.com/B3Cognition/prosaic-castle/blob/d684bc613ead86755464c878d596dfdea6ad7025/PROSAIC_CASTLE.md)
 
-Run the [Castle recall example](https://github.com/B3Cognition/cognitive-castle/blob/a35e5e7a22e1d9bc718c153ac68e4f536afa4529/examples/memory_recall.py)
-on macOS with Python 3.10 or later. These commands start from a pinned public
-source revision:
+## Try scoped recall with synthetic notes
 
-```bash
-git init cognitive-castle
-cd cognitive-castle
-git fetch --depth 1 https://github.com/B3Cognition/cognitive-castle.git a35e5e7a22e1d9bc718c153ac68e4f536afa4529
-git switch --detach FETCH_HEAD
-python3 -m venv .venv
-.venv/bin/python -m pip install '.[memory]'
-.venv/bin/python examples/memory_recall.py --castle "$PWD/.venv/bin/castle"
+Use Python 3.12 and a POSIX shell on macOS or Linux. The packages are unpublished
+candidates. These commands build them from a pinned public source revision.
+The builder compares the direct and sdist-rebuilt wheel payloads and records
+their SHA-256 hashes in `qualification.json`. These builds have their own
+hashes and provenance, separate from the historical Lab candidate manifest.
+
+```sh
+CASTLE_WORK="$(mktemp -d)"
+CASTLE_SRC="$CASTLE_WORK/prosaic-castle"
+git init "$CASTLE_SRC"
+git -C "$CASTLE_SRC" fetch --depth 1 https://github.com/B3Cognition/prosaic-castle.git d684bc613ead86755464c878d596dfdea6ad7025
+git -C "$CASTLE_SRC" switch --detach FETCH_HEAD
+
+python3.12 -m venv "$CASTLE_WORK/build"
+python3.12 -m venv "$CASTLE_WORK/worker"
+BUILD_PY="$CASTLE_WORK/build/bin/python"
+WORKER_PY="$CASTLE_WORK/worker/bin/python"
+"$BUILD_PY" -m pip install build hatchling 'setuptools>=77' wheel
+SOURCE_DATE_EPOCH=1700000000 "$BUILD_PY" "$CASTLE_SRC/scripts/ci_build_artifacts.py" \
+  --project "$CASTLE_SRC" --output "$CASTLE_WORK/worker-artifacts"
+SOURCE_DATE_EPOCH=1700000000 "$BUILD_PY" "$CASTLE_SRC/scripts/ci_build_artifacts.py" \
+  --project "$CASTLE_SRC/adapters/prosaic" --output "$CASTLE_WORK/adapter-artifacts"
+"$WORKER_PY" -m pip install 'lancedb==0.40.0' 'pyarrow==26.0.0' 'PyYAML==6.0.3' \
+  "$CASTLE_WORK"/worker-artifacts/direct/*.whl
+"$WORKER_PY" -m pip check
+(cd "$CASTLE_WORK" && "$WORKER_PY" -I "$CASTLE_SRC/scripts/ci_installed_smoke.py" --component provider)
 ```
 
-Installation needs internet access. The run uses synthetic text in a
-temporary SQLite palace and needs no API key, model, Lab installation or
-database server.
-
-The script writes a project note, recalls it by a search term and verifies the
-complete text against the source hash. The JSON result has `source_id`,
-`sha256` and `quote` fields. The quote starts with “Atlas chose SQLite”.
-
-For an existing pipeline, copy these parts of the example:
-
-1. Select the palace and trusted host in the application launcher. Take
-   authorization and project scope from the application context.
-2. Call `castle memory recall --input -` with a query and a small limit.
-   Treat returned previews as candidates and read the complete selected text
-   through `castle memory read --input -` with its source ID and expected hash.
-3. Keep the idea that a source *said* something separate from whether it
-   still holds. Check the current repository or authoritative record when
-   current truth affects the decision.
-
-Handle an empty search separately from a worker error or access refusal. A
-pipeline whose result requires evidence should stop before producing an
-unsupported conclusion. A pipeline with optional memory can continue and report
-the gap. The supervised SQLite memory commands currently require macOS.
-[Castle unified memory and platform limits](https://github.com/B3Cognition/cognitive-castle/blob/develop/docs/unified-memory.md)
+The smoke check opens a disposable palace, retrieves the approved note,
+checks the exact text and SHA-256, and confirms that a wrong namespace,
+disallowed wing, incomplete source and mismatched digest are refused.
+Installation needs internet access. Recall needs no model download, API key
+or database server.
 
 ## Freeze evidence before asking for approval
 
-When a run can pause, persist the exact selected quote, source ID and hash with
-the run state before opening review. Resume with that saved evidence and the
-approved run revision. A new search can produce different evidence and should
-start a new review. Private workflow state can contain exact source text, so
-limit public run status to fields the caller is authorized to see.
+From the Lab root, complete [the Lab setup](quickstart.md#setup-once) to install
+its checksum-pinned public SDKs and set `LAB_PY`. Use the same terminal for the
+worker variables above. Then install the candidate adapter built from the same
+source revision into the Lab host and run the walkthrough:
 
-The [Lab review walkthrough](castle-quickstart.md) shows this using Harness and
-a synthetic model response. It changes the source after the pause and resumes
-with the original quote while memory is disabled. The full walkthrough still
-requires the checksum-pinned candidate worker and adapter wheels from the
-maintainer. The source-only recall example above can run independently.
+```sh
+"$LAB_PY" -m pip install --no-deps "$CASTLE_WORK"/adapter-artifacts/direct/*.whl
+"$LAB_PY" -m pip check
+"$LAB_PY" -I examples/castle_memory_demo.py --enable --prosaic-castle \
+  --worker-python "$WORKER_PY" --directory "$CASTLE_WORK/review-demo"
+```
+
+The demo retrieves “Atlas chose SQLite”, saves the exact source with its hash,
+and pauses before any inference. It closes the worker, changes the note to
+PostgreSQL, and resumes with memory disabled. Expect `status_before_review` to be
+`waiting`, `status_after_resume` to be `completed`, and
+`frozen_snapshot_preserved` to be `true`. The one model-shaped call goes to an
+owned loopback fixture. The example uses a file-backed run store and synthetic
+notes. The run directory remains available for inspection.
+
+When adapting the [example](../examples/castle_memory_demo.py), derive the
+namespace and allowed wings from trusted application context. Treat search
+hits as candidates and bind the selected record ID, revision and text hash
+before saving the evidence. Keep the saved quote with the approved run revision
+on resume. Start a new review to select updated evidence. An empty scoped
+search and an unavailable provider are distinct statuses.
