@@ -1,7 +1,8 @@
 # Optional Castle memory candidate
 
-Start with the [beginner walkthrough and use cases](castle-quickstart.md).
-This page is the host/operator reference.
+This page is the host/operator reference for the
+[earlier Cognitive Castle candidate](castle-quickstart.md).
+For the independent provider, use the [Prosaic Castle pipeline walkthrough](castle-pipeline-patterns.md).
 
 Memory is disabled when the `memory` key is absent or is `{"enabled": false}`.
 The default path imports no adapter, launches no worker and loads no embedding
