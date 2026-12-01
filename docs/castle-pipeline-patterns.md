@@ -4,9 +4,9 @@ Use the independent Prosaic Castle provider to retrieve the exact text behind a
 past decision. A release handoff can cite the original reason for a dependency
 choice, and a reviewed workflow can keep that evidence fixed across a pause.
 
-The worker uses scoped, read-only LanceDB full-text search. Keep
-`prosaic-castle` in its own worker environment and install
-`b3-prosaic-memory-castle` in the Lab host. The worker distribution owns the
+The worker uses scoped, read-only LanceDB full-text search. Install
+`prosaic-castle` in the worker environment and `b3-prosaic-memory-castle`
+in the separate Lab host environment. The worker distribution owns the
 `prosaic_castle` namespace and `prosaic-castle*` commands. It can coexist with
 `cognitive-castle` in the same worker environment and read compatible existing
 palaces. The walkthrough needs only the Prosaic Castle provider. SUE is a
