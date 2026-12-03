@@ -1,0 +1,71 @@
+name: Prosaic Castle walkthrough
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  walkthrough:
+    name: Castle walkthrough / ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+            machine: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+            machine: aarch64
+    env:
+      EXPECTED_MACHINE: ${{ matrix.machine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install Lab with its released SDKs
+        run: |
+          test "$(uname -sm)" = "Linux $EXPECTED_MACHINE"
+          python -m venv "$RUNNER_TEMP/castle-host"
+          LAB_PY="$RUNNER_TEMP/castle-host/bin/python"
+          "$LAB_PY" -m pip install --require-hashes -r dependencies/requirements.lock
+          "$LAB_PY" scripts/prepare_dependencies.py
+          "$LAB_PY" scripts/install_dependencies.py
+          "$LAB_PY" -m pip install --no-deps .
+          "$LAB_PY" scripts/audit_install.py
+          "$LAB_PY" -m pip check
+      - name: Install Castle from PyPI and verify recall across review
+        run: |
+          CASTLE_WORK="$(mktemp -d "$RUNNER_TEMP/castle-worker.XXXXXX")"
+          CASTLE_WORK="$(cd "$CASTLE_WORK" && pwd -P)"
+          python -m venv "$CASTLE_WORK/worker"
+          WORKER_PY="$CASTLE_WORK/worker/bin/python"
+          LAB_PY="$RUNNER_TEMP/castle-host/bin/python"
+          "$WORKER_PY" -m pip --isolated install --index-url https://pypi.org/simple \
+            --only-binary=:all: --require-hashes -r dependencies/castle-worker.lock
+          "$LAB_PY" -m pip --isolated install --index-url https://pypi.org/simple \
+            --only-binary=:all: --no-deps --require-hashes -r dependencies/castle-adapter.lock
+          "$WORKER_PY" -m pip check
+          "$LAB_PY" -m pip check
+          "$CASTLE_WORK/worker/bin/prosaic-castle" --version
+          "$LAB_PY" -I examples/castle_memory_demo.py --enable --prosaic-castle \
+            --worker-python "$WORKER_PY" --directory "$CASTLE_WORK/review-demo" \
+            | tee "$RUNNER_TEMP/castle-walkthrough.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: castle-walkthrough-${{ matrix.arch }}
+          path: ${{ runner.temp }}/castle-walkthrough.json
+          if-no-files-found: error

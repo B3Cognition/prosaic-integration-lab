@@ -281,7 +281,7 @@ After the basic path works, explore [tool approval](tool-approval.md),
 [failure isolation and receipt recovery](failure-isolation.md),
 [sandboxed CLI admission](sandboxed-tools.md),
 [trajectory evaluation](trajectory-evaluation.md) and
-[Castle memory](castle-quickstart.md). These consumer blueprints have separate
+[Prosaic Castle memory](castle-pipeline-patterns.md). These consumer blueprints have separate
 qualification and limits. Memory/correction are experimental and opt-in; offline
 fixtures do not establish model benefit. The [reference index](reference-guide.md)
 retains advanced acceptance/operations recipes and historical evidence.

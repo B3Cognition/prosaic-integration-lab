@@ -10,6 +10,11 @@ import uuid
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--enable", action="store_true")
+    parser.add_argument(
+        "--prosaic-castle",
+        action="store_true",
+        help="use the independent Prosaic Castle provider in the worker environment",
+    )
     parser.add_argument("--worker-python", type=Path)
     parser.add_argument("--directory", type=Path)
     args = parser.parse_args(argv)
@@ -34,11 +39,12 @@ def main(argv=None):
 
     palace = args.directory / "castle"
     worker = str(args.worker_python)
-    prepare_castle(worker, palace)
+    prepare_castle(worker, palace, prosaic_castle=args.prosaic_castle)
+    settings = memory_settings(worker, palace, prosaic_castle=args.prosaic_castle)
     principal = Principal("tenant-a", "alice", "payer-a")
     run_id = uuid.uuid4().hex
     with (
-        closing(MemoryProviders(memory_settings(worker, palace))) as providers,
+        closing(MemoryProviders(settings)) as providers,
         FileRunStore(args.directory / "runs", namespace="castle-demo") as store,
         model_fixture("available") as (url, requests),
     ):
@@ -69,7 +75,7 @@ def main(argv=None):
             raise RuntimeError("walkthrough did not pause before inference")
         frozen = store.load_run(run_id).state["inputs"]["memory"]
         providers.close()
-        prepare_castle(worker, palace, mutate=True)
+        prepare_castle(worker, palace, mutate=True, prosaic_castle=args.prosaic_castle)
         # A fresh host session has memory disabled. It must use saved evidence.
         with closing(MemoryProviders()) as disabled:
             resumed = MemoryWorkflowSession(
