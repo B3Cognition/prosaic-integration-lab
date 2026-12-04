@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the `provider-retry` blueprint: Runtime re-sends a rate-limited provider request with `provider_retries=2` without running a tool again, a `401` surfaces a typed `TurnResult.failure`, and the host decides separately whether a whole turn may be repeated.
+- Let the scripted loopback provider return a chosen HTTP status with an optional `Retry-After` header.
+
 ## 0.9.26
 
 - Check bare counts and percentages in the catalogue blueprint's value rule with `numbers="all"`.

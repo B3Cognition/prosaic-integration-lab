@@ -17,6 +17,7 @@ BLUEPRINTS = {
     'request-headers': ROOT / 'request_headers',
     'revision-review': ROOT / 'revision_review',
     'conversation-caps': ROOT / 'conversation_caps',
+    'provider-retry': ROOT / 'provider_retry',
     'rule-admission': ROOT.parent / 'rule_admission' / 'blueprint',
 }
 
