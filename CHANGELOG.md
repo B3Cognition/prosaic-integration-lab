@@ -2,10 +2,13 @@
 
 ## Unreleased
 
+## 0.9.26
+
 - Check bare counts and percentages in the catalogue blueprint's value rule with `numbers="all"`.
 - Name the declared schema field in the revision-review retry feedback with `schema_feedback: declared_paths`.
 - Compare workflow-enforcement snapshots across two ephemeral loopback ports with `prosaic_harness.testing.stable_fingerprint`, while resume still checks the production fingerprint.
 - Pin Lab source builds to the published Runtime 0.9.32 and Harness 0.9.23 wheels that provide these options.
+- Qualify the Castle walkthrough with the published Castle adapter and worker. See the [0.9.26 release notes](docs/release-0.9.26.md).
 
 ## 0.9.25
 

@@ -65,6 +65,10 @@ unloads the temporary AppArmor profile on exit.
 
 ## Lab package release notes
 
+Lab 0.9.26 adopts Runtime 0.9.32 and Harness 0.9.23 and exercises the new
+blueprint options with the published SDKs.
+[Release notes](release-0.9.26.md) · [Release downloads and qualified image digests](https://github.com/B3Cognition/prosaic-integration-lab/releases/tag/v0.9.26)
+
 Lab 0.9.25 makes reasoning receipt sanitization coverage deterministic when
 timing digits match the fixture's answer.
 [Release notes](release-0.9.25.md) · [Release downloads and qualified image digests](https://github.com/B3Cognition/prosaic-integration-lab/releases/tag/v0.9.25)

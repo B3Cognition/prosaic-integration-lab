@@ -1,11 +1,8 @@
 # Prosaic integration lab
 
-Lab **0.9.25** makes the reasoning receipt sanitization check deterministic
-and uses Runtime **0.9.31** and Harness **0.9.22**. See the
-[0.9.25 release notes](docs/release-0.9.25.md) for details.
-
-Current source builds use Runtime **0.9.32** and Harness **0.9.23** for the
-[new blueprint checks](docs/feature-blueprints.md#next-lab-release).
+Lab **0.9.26** uses Runtime **0.9.32** and Harness **0.9.23** for the
+[new blueprint checks](docs/feature-blueprints.md#lab-0926-feature-map).
+See the [0.9.26 release notes](docs/release-0.9.26.md).
 
 Lab **0.9.21** adds the experimental [bounded coordination blueprint](docs/bounded-coordination.md)
 for two independent Harness runs with a shared Runtime budget, scoped evidence,
