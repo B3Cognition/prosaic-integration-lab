@@ -13,12 +13,12 @@ def test_active_manifest_selects_the_exact_current_sdk_family():
             for item in data['artifacts']} == {
         ('b3-prosaic', '0.5.1', '921d828ea6bdafee46380212fc16f41d1f3faabc',
          'c7f7a3292952d70513da485bd87360e0bf94a3cc50d49b3deadb85a0e7d29a76'),
-        ('b3-prosaic-runtime', '0.9.31', 'bff65c1f63e80fb0f8713ab1f6f492ae93237528',
-         'fe4f2e4f7ab646bf514c4812d18304e0fc53fd1382f8ab6a717afcbd42fb0464'),
+        ('b3-prosaic-runtime', '0.9.32', '4c92e33102a9e8ff05ac27f6df69650797dc9776',
+         'ac77281b9b69c1eb02cba316bc36bbfaee39395d2a00542b057256e5523af084'),
         ('b3-prosaic-runtime-postgres', '0.3.0', 'a59621c5f30d766d1217b37df777d3876075dc34',
          '5f29ce5b0a1cb3ce4ee41f44c50e322b5b1af73cbe186ecadc428f81ccc7b5ca'),
-        ('b3-prosaic-harness', '0.9.22', '9624701390ffa32ea1b1179362b481c08a66d6fe',
-         '8755f1806c97e9d05c27c2bb901dbf0beacc299c79b621887923fe92c74c6c1f'),
+        ('b3-prosaic-harness', '0.9.23', '96d086dd52c7ab574b99a006fb6405057e50b439',
+         '376e2e2434d1d928cf346d648a9b13f0b6faa1ed0f04fa73c16239359bf6f786'),
         ('b3-prosaic-harness-postgres', '0.4.6', '0630669927138a9c3e7cd001214de44d3b538e1c',
          '1927ce1481aa8985c7a5aefe762c507fd38a277211ebd64f33192fe93879f9e2'),
     }
@@ -35,12 +35,14 @@ def test_active_manifest_preserves_all_required_stack_modes():
     assert supports_consumer_blueprints(manifest) and supports_context_assembly(manifest)
     assert sum(expected_test_count(mode, context_assembly=True) for mode in modes) == 450
 
-    archive = Path(__file__).resolve().parents[2] / 'dependencies/releases-pre-runtime-0.9.31.json'
-    assert hashlib.sha256(archive.read_bytes()).hexdigest() == (
-        'fa44a7c79b2176044828e8ed55c237f7603098086b049f8361e0ec8359fd0734'
-    )
-    previous = sdk_manifest(archive)
-    assert required_modes(candidate=False, manifest=previous) == modes
+    for version, sha256 in (
+        ('0.9.31', 'fa44a7c79b2176044828e8ed55c237f7603098086b049f8361e0ec8359fd0734'),
+        ('0.9.32', '3c38ad4ee3ca10c0b0b79dc57cca417136c3913b2c870166a5b5e40afdc46f13'),
+    ):
+        archive = Path(__file__).resolve().parents[2] / f'dependencies/releases-pre-runtime-{version}.json'
+        assert hashlib.sha256(archive.read_bytes()).hexdigest() == sha256
+        previous = sdk_manifest(archive)
+        assert required_modes(candidate=False, manifest=previous) == modes
     mixed = {'artifacts': [
         item if item['distribution'] != 'b3-prosaic-harness'
         else next(old for old in previous['artifacts'] if old['distribution'] == item['distribution'])

@@ -5,10 +5,10 @@ installed-SDK acceptance test and a linked guide. The release checklist and
 branch review must cover all three before publication. Blueprints use public
 installed APIs; the Lab never supplies a second workflow or model engine.
 
-## Next Lab release (pending Runtime and Harness releases)
+## Next Lab release
 
-These rows need the Runtime and Harness releases that ship the options. They
-do not run on the currently pinned Runtime 0.9.31 and Harness 0.9.22.
+These examples use the checksum-pinned Runtime 0.9.32 and Harness 0.9.23
+wheels in the [active release manifest](../dependencies/releases.json).
 
 | Capability | Copyable blueprint | What the installed test proves |
 | --- | --- | --- |

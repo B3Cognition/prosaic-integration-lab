@@ -27,11 +27,13 @@ ADAPTERS = {
 def test_exact_installed_sdk_payloads():
     profile = os.environ.get("PROSAIC_LAB_ONTOLOGY_PROFILE", "rc")
     from prosaic_integration_lab.catalogue_ontology import (
-        CURRENT_RELEASE_TRAIN, GUARDED_RECOVERY_RELEASE_TRAIN, SANDBOX_RELEASE_TRAIN, TRAIN,
+        CONSTRAINED_CORRECTION_RELEASE_TRAIN, CURRENT_RELEASE_TRAIN,
+        GUARDED_RECOVERY_RELEASE_TRAIN, SANDBOX_RELEASE_TRAIN, TRAIN,
     )
 
     published_trains = {
         "released-current": CURRENT_RELEASE_TRAIN,
+        "released-constrained-correction": CONSTRAINED_CORRECTION_RELEASE_TRAIN,
         "released-guarded-recovery": GUARDED_RECOVERY_RELEASE_TRAIN,
         "released-sandbox": SANDBOX_RELEASE_TRAIN,
     }

@@ -6,6 +6,8 @@ from importlib.machinery import PathFinder
 from importlib.util import cache_from_source, MAGIC_NUMBER
 import marshal
 from pathlib import Path
+import stat
+import sysconfig
 from types import CodeType
 import zipfile
 import sys
@@ -21,6 +23,9 @@ def wheel_payloads(manifest, wheel_dir):
     payloads = {}
     import_owners = {}
     for item, path in zip(data['artifacts'], paths, strict=True):
+        distribution = normalize_name(item['distribution'])
+        data_prefix = (f"{distribution.replace('-', '_')}-{item['version']}.data",
+                       'data', 'share', 'doc', distribution)
         with zipfile.ZipFile(path) as wheel:
             entries = wheel.infolist()
             if len(entries) > 10000 or sum(e.file_size for e in entries) > MAX_ARTIFACT_BYTES:
@@ -28,10 +33,18 @@ def wheel_payloads(manifest, wheel_dir):
             names = [e.filename for e in entries]
             if len(set(names)) != len(names):
                 raise ValueError('duplicate wheel payload')
-            for name in names:
-                if ('\\' in name or name.startswith('/') or '..' in Path(name).parts or
-                        any(part.endswith('.data') for part in Path(name).parts)):
+            doc_paths = {}
+            for entry in entries:
+                name = entry.filename
+                if '\\' in name or name.startswith('/') or '..' in Path(name).parts:
                     raise ValueError('unsafe or unsupported SDK wheel payload path')
+                if any(part.endswith('.data') for part in Path(name).parts):
+                    parts = tuple(name.removesuffix('/').split('/'))
+                    if (parts[:5] != data_prefix or len(parts) <= 5 or
+                            any(part in ('', '.') or part.endswith('.data') for part in parts[5:]) or
+                            stat.S_ISLNK(entry.external_attr >> 16)):
+                        raise ValueError('unsafe or unsupported SDK wheel payload path')
+                    doc_paths[name] = '/'.join(parts[2:])
             metadata_names = [name for name in names if name.endswith('.dist-info/METADATA')]
             if len(metadata_names) != 1:
                 raise ValueError('wheel METADATA cardinality mismatch')
@@ -39,9 +52,12 @@ def wheel_payloads(manifest, wheel_dir):
             if (normalize_name(metadata.get('Name', '')) != normalize_name(item['distribution']) or
                     metadata.get('Version') != item['version']):
                 raise ValueError('wheel METADATA identity/version mismatch')
-            files = {}
+            files, docs = {}, {}
             for entry in entries:
                 name = entry.filename
+                if name in doc_paths and not entry.is_dir():
+                    docs[doc_paths[name]] = hashlib.sha256(wheel.read(name)).hexdigest()
+                    continue
                 if name.endswith('/') or name.endswith('/RECORD'):
                     continue
                 files[name] = hashlib.sha256(wheel.read(name)).hexdigest()
@@ -49,7 +65,7 @@ def wheel_payloads(manifest, wheel_dir):
                     if name in import_owners:
                         raise ValueError(f'conflicting shared import payload in wheels: {name}')
                     import_owners[name] = item['distribution']
-            payloads[normalize_name(item['distribution'])] = (item, files)
+            payloads[distribution] = (item, files, docs)
     return payloads
 
 
@@ -57,7 +73,7 @@ def installed_family(payloads):
     """Reject old/new mixtures and foreign ownership of shared import files."""
     expected = set(payloads)
     all_sdk_names = SDK_NAMES | {'b3-' + name for name in SDK_NAMES}
-    import_files = {name for _, files in payloads.values() for name in files
+    import_files = {name for _, files, _ in payloads.values() for name in files
                     if '.dist-info' not in name}
     installed = {}
     for dist in distributions():
@@ -118,10 +134,16 @@ def audit(manifest: Path, wheel_dir: Path, *, expected_sha=None):
         raise ValueError('manifest checksum mismatch')
     payloads = wheel_payloads(manifest, wheel_dir)
     installed = installed_family(payloads)
-    for name, (item, files) in payloads.items():
+    data_root = Path(sysconfig.get_path('data')).resolve()
+    for name, (item, files, docs) in payloads.items():
         dist = installed.get(name)
         if dist is None or dist.version != item['version']:
             raise ValueError('installed release version mismatch')
+        # Installers spread wheel data to the environment prefix.
+        for filename, expected in docs.items():
+            target = data_root / filename
+            if not target.is_file() or target.resolve() != target or file_digest(target) != expected:
+                raise ValueError(f'installed release payload mismatch: {filename}')
         for filename, expected in files.items():
             target = Path(dist.locate_file(filename))
             if not target.is_file() or target.is_symlink() or file_digest(target) != expected:

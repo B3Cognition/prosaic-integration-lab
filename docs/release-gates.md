@@ -3,8 +3,8 @@
 Released integration acceptance requires the [Bubblewrap image qualification](sandboxed-tools.md#qualify-the-linux-image)
 on native AMD64 and ARM64 with PostgreSQL 16 and 18. Each job runs a dedicated
 CLI worker under the reviewed Docker policy and then uses the same immutable
-image for the required real-stack gates. The witness exercises Runtime 0.9.31's
-required default with the published Harness 0.9.22 wheels. The manifest also
+image for the required real-stack gates. The witness exercises Runtime 0.9.32's
+required default with the published Harness 0.9.23 wheel. The manifest also
 pins Core 0.5.1, Runtime recorder 0.3.0, and Harness store 0.4.6.
 
 Release manifest changes also run the [conversation performance benchmark](conversation-performance.md)

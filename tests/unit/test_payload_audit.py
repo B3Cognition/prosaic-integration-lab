@@ -155,3 +155,49 @@ def test_audit_rejects_conflicting_import_files_between_selected_wheels(tmp_path
     manifest.write_text(json.dumps(data))
     with pytest.raises(ValueError, match='conflicting shared import'):
         audit.__globals__['wheel_payloads'](manifest, cache)
+
+
+def add_runtime_wheel_file(manifest, cache, filename, content):
+    import zipfile
+
+    data = json.loads(manifest.read_text())
+    item = next(item for item in data['artifacts'] if item['distribution'] == 'prosaic-runtime')
+    wheel = cache / item['filename']
+    with zipfile.ZipFile(wheel, 'a') as archive:
+        archive.writestr(filename, content)
+    item['sha256'] = hashlib.sha256(wheel.read_bytes()).hexdigest()
+    manifest.write_text(json.dumps(data))
+
+
+def test_audit_verifies_installed_sdk_reference_docs(tmp_path, monkeypatch):
+    import sysconfig
+
+    audit, manifest, cache, _ = audit_fixture(tmp_path, monkeypatch)
+    data_root = tmp_path / 'prefix'
+    get_path = sysconfig.get_path
+    monkeypatch.setattr(sysconfig, 'get_path',
+                        lambda name, *args, **kwargs: str(data_root) if name == 'data'
+                        else get_path(name, *args, **kwargs))
+    relative = 'share/doc/prosaic-runtime/docs/guide.md'
+    content = b'# SDK reference\n'
+    add_runtime_wheel_file(manifest, cache, f'prosaic_runtime-1.0.data/data/{relative}', content)
+    installed = data_root / relative
+    installed.parent.mkdir(parents=True)
+    installed.write_bytes(content)
+    audit(manifest, cache)
+
+    installed.write_bytes(b'changed reference')
+    with pytest.raises(ValueError, match='installed release payload mismatch'):
+        audit(manifest, cache)
+
+
+@pytest.mark.parametrize('filename', [
+    'prosaic_runtime-1.0.data/data/share/doc/prosaic-harness/guide.md',
+    'prosaic_runtime-1.0.data/scripts/example',
+    'other-1.0.data/data/share/doc/prosaic-runtime/guide.md',
+])
+def test_audit_rejects_other_wheel_data_destinations(tmp_path, monkeypatch, filename):
+    audit, manifest, cache, _ = audit_fixture(tmp_path, monkeypatch)
+    add_runtime_wheel_file(manifest, cache, filename, b'unsupported data')
+    with pytest.raises(ValueError, match='unsupported SDK wheel payload path'):
+        audit(manifest, cache)

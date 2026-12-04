@@ -177,7 +177,8 @@ def consume(wheel,*,directory,manifest,wheels,lock,environment):
         directory=directory,environment=environment)
     from lab_runner.gates import supports_mcp_client
     from prosaic_integration_lab.catalogue_ontology import (
-        CURRENT_RELEASE_TRAIN, GUARDED_RECOVERY_RELEASE_TRAIN, ONTOLOGY_TRAINS, SANDBOX_RELEASE_TRAIN,
+        CONSTRAINED_CORRECTION_RELEASE_TRAIN, CURRENT_RELEASE_TRAIN,
+        GUARDED_RECOVERY_RELEASE_TRAIN, ONTOLOGY_TRAINS, SANDBOX_RELEASE_TRAIN,
     )
     selected=json.loads(manifest.read_bytes())
     versions = {item['distribution']: item['version'] for item in selected['artifacts']}
@@ -260,6 +261,7 @@ def consume(wheel,*,directory,manifest,wheels,lock,environment):
         report = directory / 'catalogue-ontology.xml'
         ontology_profile = {
             CURRENT_RELEASE_TRAIN['b3-prosaic-runtime']: 'released-current',
+            CONSTRAINED_CORRECTION_RELEASE_TRAIN['b3-prosaic-runtime']: 'released-constrained-correction',
             GUARDED_RECOVERY_RELEASE_TRAIN['b3-prosaic-runtime']: 'released-guarded-recovery',
             SANDBOX_RELEASE_TRAIN['b3-prosaic-runtime']: 'released-sandbox',
         }.get(versions['b3-prosaic-runtime'], 'released')

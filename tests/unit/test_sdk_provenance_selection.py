@@ -45,7 +45,7 @@ def test_current_public_train_binds_the_new_installed_sdk_versions_and_hashes():
     from lab_runner.quality.sdk_provenance import qualified_sdk
     manifest=ROOT/'dependencies/releases.json'
     data=json.loads(manifest.read_bytes())
-    installed={'b3-prosaic':'0.5.1','b3-prosaic-runtime':'0.9.31','b3-prosaic-harness':'0.9.22'}
+    installed={'b3-prosaic':'0.5.1','b3-prosaic-runtime':'0.9.32','b3-prosaic-harness':'0.9.23'}
     profile=qualified_sdk(installed)
     assert profile['manifestDigest']==hashlib.sha256(manifest.read_bytes()).hexdigest()
     assert profile['artifacts']==[{key:item[key] for key in ('distribution','sha256','version')}
@@ -54,15 +54,19 @@ def test_current_public_train_binds_the_new_installed_sdk_versions_and_hashes():
         qualified_sdk({**installed, 'b3-prosaic-harness': '0.9.20'})
 
 
-def test_previous_sdk_pair_selects_its_original_packaged_provenance():
+@pytest.mark.parametrize(('runtime', 'harness', 'archive_version', 'profile_sha256'), [
+    ('0.9.28', '0.9.20', '0.9.31', 'b8f0fcbb0925b24c408547655f9217dc5b2093bc337458bf2f17fe78ae934ca3'),
+    ('0.9.31', '0.9.22', '0.9.32', '153b7870e57071385a9accf01888e694ed1848356e84c627acce967215c78115'),
+])
+def test_previous_sdk_pair_selects_its_original_packaged_provenance(runtime, harness, archive_version, profile_sha256):
     from lab_runner.quality.sdk_provenance import qualified_sdk
 
-    installed = {'b3-prosaic': '0.5.1', 'b3-prosaic-runtime': '0.9.28', 'b3-prosaic-harness': '0.9.20'}
+    installed = {'b3-prosaic': '0.5.1', 'b3-prosaic-runtime': runtime, 'b3-prosaic-harness': harness}
     profile = qualified_sdk(installed)
-    archived = ROOT / 'lab_runner/quality/data/sdk-provenance-pre-runtime-0.9.31.json'
-    assert hashlib.sha256(archived.read_bytes()).hexdigest() == (
-        'b8f0fcbb0925b24c408547655f9217dc5b2093bc337458bf2f17fe78ae934ca3'
-    )
+    archived = ROOT / f'lab_runner/quality/data/sdk-provenance-pre-runtime-{archive_version}.json'
+    assert hashlib.sha256(archived.read_bytes()).hexdigest() == profile_sha256
+    manifest = ROOT / f'dependencies/releases-pre-runtime-{archive_version}.json'
+    assert profile['manifestDigest'] == hashlib.sha256(manifest.read_bytes()).hexdigest()
     assert profile == json.loads(archived.read_bytes())
 
 
