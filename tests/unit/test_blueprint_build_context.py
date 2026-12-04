@@ -22,7 +22,7 @@ from lab_runner.blueprints import copy_blueprint
 import lab_runner.blueprints as blueprints
 assert Path(blueprints.__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve())
 destination=Path(sys.argv[2])
-for name in ('request-headers','revision-review','conversation-caps','rule-admission','workflow-enforcement','accounting-metadata','sent-effort','tool-evidence','guarded-recovery','nemotron-correction'):
+for name in ('request-headers','revision-review','conversation-caps','rule-admission','workflow-enforcement','accounting-metadata','sent-effort','tool-evidence','guarded-recovery','nemotron-correction','provider-retry'):
     project=copy_blueprint(name,destination/name)
     assert (project/'README.md').is_file()
     assert (project/'.prosaic/subagents').is_dir()
@@ -39,6 +39,9 @@ effort=runpy.run_path(str(destination/'sent-effort/host.py'))
 effort['workflow'](effort['build_runtime'](project=destination/'sent-effort'),project=destination/'sent-effort')
 caps=runpy.run_path(str(destination/'conversation-caps/host.py'))
 assert caps['limits'](caps['build_bindings'](project=destination/'conversation-caps'))=={'ordinary':8192,'interpretation':8192}
+retry=runpy.run_path(str(destination/'provider-retry/host.py'))
+retry['build_runtime'](retry['ShelfLookup'](),project=destination/'provider-retry')
+assert retry['load_agent'](destination/'provider-retry').frontmatter['name']=='pantry-helper'
 ontology=copy_blueprint('catalogue-ontology',destination/'catalogue-ontology')
 command=[sys.executable,'-I',str(ontology/'host.py'),'discover']
 ordinary=subprocess.run(command,capture_output=True,text=True,timeout=15,check=True)

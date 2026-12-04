@@ -5,6 +5,15 @@ installed-SDK acceptance test and a linked guide. The release checklist and
 branch review must cover all three before publication. Blueprints use public
 installed APIs; the Lab never supplies a second workflow or model engine.
 
+## Next Lab release
+
+This example uses the checksum-pinned Runtime 0.9.32 and Harness 0.9.23 wheels
+already in the [active release manifest](../dependencies/releases.json).
+
+| Capability | Copyable blueprint | What the installed test proves |
+| --- | --- | --- |
+| Provider-request retry and typed turn failures | `provider-retry` | A `429` with `Retry-After` after one tool call is re-sent once under `provider_retries=2` with the tool run once and the request and deadline budgets kept; a `401` is a typed failure that is never re-sent; a `429` that cannot be re-sent ends with its `retry_after_s`. Both provider wires. [Guide](../lab_runner/blueprints/provider_retry/README.md) |
+
 ## Lab 0.9.26 feature map
 
 These examples use the checksum-pinned Runtime 0.9.32 and Harness 0.9.23
@@ -73,6 +82,7 @@ python -m lab_runner.blueprints copy request-headers /private/my-header-example
 python -m lab_runner.blueprints copy revision-review /private/my-review-example
 python -m lab_runner.blueprints copy conversation-caps /private/my-cap-example
 python -m lab_runner.blueprints copy rule-admission /private/my-catalogue-example
+python -m lab_runner.blueprints copy provider-retry /private/my-retry-example
 ```
 
 The destination must not exist; copying never overwrites an application folder.
