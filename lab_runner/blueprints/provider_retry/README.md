@@ -21,10 +21,13 @@ turn deadline and `max_provider_requests` has room. Otherwise the turn ends at o
 with the failure it had, `retry_after_s` included. `provider_retries=0` (the Runtime
 default) turns this off.
 
-Known limitation: with a reported-token cap (`RunPolicy(max_reported_tokens=...)`), a
-rejected request has no reported usage, so Runtime ends the turn as `usage_unknown`
-(`budgetExceeded`, cause `budget`, with the provider status and `retry_after_s` kept)
-before any re-send. This blueprint's policy sets no such cap.
+Known limitation with Runtime 0.9.32: with a reported-token cap
+(`RunPolicy(max_reported_tokens=...)`), a rejected request has no reported usage, so
+Runtime ends the turn as `usage_unknown` (`budgetExceeded`, cause `budget`, with the
+provider status and `retry_after_s` kept) before any re-send. This blueprint's policy
+sets no such cap. A later Runtime counts a re-sent 429 or 529 as zero tokens and lists
+`provider_retry_unbilled_usage_v1` in `ProsaicRuntime.capabilities`; this case changes
+when the Lab adopts that release.
 
 A failed turn carries `TurnResult.failure`, a `TurnFailure` with `code`, `cause`,
 `provider_status`, `retry_after_s`, `transient`, `retryable` and `before_output`.
@@ -52,7 +55,7 @@ against a scripted loopback provider on both the OpenAI-compatible and Anthropic
 | `429` with `Retry-After: 1` after one tool call, then success, `provider_retries=2` | Three provider requests, the third identical to the failed second; the tool ran once; one re-send with cause `httpStatus`; the wait was honoured and the turn stayed within `max_provider_requests` and `timeout_s`. |
 | `401` | A typed failure: `providerFailure`, `httpStatus`, status 401, not `transient`, not `retryable`; one request, no re-send, no tool run. |
 | `429` with retries off, with no request budget left, or with `Retry-After` beyond the deadline | The turn ends at once with the typed `429` failure and its `retry_after_s`; no re-send; the host's whole-turn check refuses because the lookup already ran, unless the tools are idempotent. |
-| `429` under `max_reported_tokens` | The known limitation above: `budgetExceeded` / `budget` with status 429 and `retry_after_s` kept, usage incomplete, no re-send, the tool ran once. |
+| `429` under `max_reported_tokens` | The Runtime 0.9.32 limitation above: `budgetExceeded` / `budget` with status 429 and `retry_after_s` kept, usage incomplete, no re-send, the tool ran once. |
 
 See the Runtime guide's "What to retry and who retries it" section for the full
 `cause` table.
