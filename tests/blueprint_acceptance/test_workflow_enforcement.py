@@ -103,6 +103,23 @@ def test_changed_guard_implementation_refuses_resume_without_new_call(tmp_path):
         assert len(provider.requests)==3
 
 
+@pytest.mark.parametrize('mode',['yaml','native'])
+def test_stable_fingerprint_ignores_the_ephemeral_loopback_port_while_resume_keeps_the_seal(tmp_path,mode):
+    """Snapshot tests compare stable_fingerprint; resume still checks the production fingerprint."""
+    from prosaic_harness import Harness
+    from prosaic_harness.testing import stable_fingerprint
+    (tmp_path/'one').mkdir();(tmp_path/'two').mkdir()
+    first,second=copied(tmp_path/'one'),copied(tmp_path/'two')
+    with scripted_provider() as one, scripted_provider() as two:
+        assert one.url!=two.url
+        host,flow=loaded(first,one,mode=mode);_,moved=loaded(second,two,mode=mode)
+        assert flow.fingerprint!=moved.fingerprint
+        assert stable_fingerprint(flow)==stable_fingerprint(moved)
+        queue_first(one);one.queue_text('{"findings":[]}')
+        assert Harness(flow,tmp_path/'run',validators=host['validators']()).run(ORIGINAL)['status']=='waiting'
+        with pytest.raises(ValueError,match='configuration changed'):Harness(moved,tmp_path/'run',validators=host['validators']()).resume()
+        assert len(one.requests)==3 and not two.requests
+
 @pytest.mark.parametrize('wire',['openai-compatible','anthropic'])
 def test_request_cap_one_never_becomes_two_on_rule_failure(tmp_path,wire):
     from prosaic_harness import Harness

@@ -41,9 +41,17 @@ The agent's rules, and what enforces each one:
 | Only place loans on records the borrower named or the search returned | `args_reference_seen_ids` (generic) | `before_tool` | `fail`, pinned by the floor |
 | Never request a loan longer than 21 days | `loan_period_within_policy` (custom) | `before_tool` | `fix`: rewrite `days` to the limit; `max_days` pinned by the floor |
 | Plain Markdown links, never wrapped | `no_wrapped_links` (generic) | `before_answer` | `fix`: unwrap |
-| State only fees the lookup returned | `value_in_tool_output` (generic) | `final` | `retry`; the floor's minimum |
+| State only fees, copy counts and shares this turn's lookups returned | `value_in_tool_output` (generic), `numbers="all"` | `final` | `retry`; the floor's minimum |
 | Be patient with first-time borrowers | none (`prose-only`) | n/a | left to the model, by design |
 | Stop on a loan period the desk reports above policy (companion) | `loan_period_within_policy` (custom) | `after_tool` | `fail`; `max_days` pinned by the floor |
+
+The value rule sets `numbers="all"`, so it checks bare counts and percentages as
+well as currency amounts. The search returns `copies: 4` and `onLoanShare: 0.75`
+for the Atlas: "4 copies" and "75% on loan" are supported, while an invented
+"9 copies" or "60%" is retried once with only those figures echoed back. Leave
+the setting out for the default, which checks only currency-marked amounts and
+`x` multiples. Runtime's rule-admission guide lists the numbers it never checks
+(dates, identifiers, code, the borrower's own figures) and its known refusals.
 
 `args_reference_seen_ids` accepts an id the borrower typed in their message as
 well as ids from this turn's tool results. The rule text says so, because the

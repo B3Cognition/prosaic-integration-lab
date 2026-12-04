@@ -58,6 +58,14 @@ guarded acquisition, terminal tools, args interpolation and required file-read
 receipts refuse before effects. Existing untagged contracts stay supported.
 See the [Harness contract](https://github.com/B3Cognition/prosaic-harness/blob/v0.9.12/docs/workflow-rules.md).
 
+Workflow fingerprints seal each profile's `base_url`, so a test provider on an
+ephemeral loopback port changes the fingerprint on every run. Snapshot tests can
+compare `prosaic_harness.testing.stable_fingerprint(flow)` instead: it sets only
+the explicit port of loopback URLs to 0. Resume and readmission still use the
+production fingerprint, so a run started against one port refuses to resume
+against another. The acceptance suite checks both, in YAML and native modes. The
+helper is for tests only; never use it to seal or compare production runs.
+
 Both YAML/native constructions and both synthetic wires are required acceptance.
 Installed wheel/rebuilt-source consumers copy the actual packaged resources.
 PG16/18 tests inject a lost receipt acknowledgment, reopen public stores and

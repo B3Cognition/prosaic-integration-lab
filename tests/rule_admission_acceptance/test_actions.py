@@ -3,7 +3,7 @@
 import json
 
 SEARCH = ('call-1', 'catalogue_search', {'query': 'Invented Rivers'})
-FEE_RULE = 'State only fees that the loan terms lookup returned.'
+FEE_RULE = "State only fees, copy counts and shares that this turn's lookups returned."
 
 
 def recording_tools(calls):
@@ -56,6 +56,29 @@ def test_retry_sends_feedback_with_the_rule_text_and_echoed_values(lab, provider
     history = json.dumps(turn.completed_turn.to_dict())
     assert 'EUR 1.20' not in history and 'ruleFeedback' not in history and 'EUR 0.40' in history
 
+
+def test_numbers_all_retries_an_invented_count_and_share_with_only_those_figures(lab, provider):
+    """numbers="all": the search returned 4 copies and a 0.75 on-loan share; 9 and 60% are invented."""
+    provider.queue_calls(SEARCH)
+    provider.queue_text('The Atlas of Invented Rivers has 9 copies, and 60% of them are on loan.')
+    provider.queue_text('The Atlas of Invented Rivers has 4 copies, and 75% of them are on loan.')
+    turn = lab.run_turn(provider, 'How many copies of the Atlas of Invented Rivers do you hold?')
+    assert turn.result.exit_code == 0 and lab.failure(turn) is None
+    assert turn.result.stdout == 'The Atlas of Invented Rivers has 4 copies, and 75% of them are on loan.'
+    assert turn.evidence.to_dict()['providerAttempts'] == 3 and turn.rules_violated == (lab.ids.values,)
+    envelope = provider.requests[2]['messages'][-1]['content'].split('\n', 1)[1]
+    assert json.loads(envelope) == {
+        'ruleFeedback': {'version': 1, 'violations': [{'rule': FEE_RULE, 'refusedValues': ['9', '60%']}]}
+    }
+
+
+def test_numbers_all_admits_a_grounded_count_and_share_first_time(lab, provider):
+    provider.queue_calls(SEARCH)
+    provider.queue_text('The Atlas of Invented Rivers has 4 copies, and 75% of them are on loan.')
+    turn = lab.run_turn(provider, 'How many copies of the Atlas of Invented Rivers do you hold?')
+    assert turn.result.exit_code == 0 and lab.failure(turn) is None
+    assert turn.evidence.to_dict()['providerAttempts'] == 2 and turn.rules_violated == ()
+    assert lab.ids.values in turn.rules_evaluated
 
 def test_retry_happens_once_per_turn_then_fails_safely(lab, provider):
     provider.queue_calls(('call-1', 'loan_terms', {'recordId': 'CAT-0001'}))

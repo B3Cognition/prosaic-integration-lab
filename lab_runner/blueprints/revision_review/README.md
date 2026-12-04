@@ -15,6 +15,10 @@ small application policy, not semantic understanding; adapt it to your own
 trusted structured diff.
 
 The workflow permits at most four calls, with two attempts for final review.
+The final review sets `schema_feedback: declared_paths`, so a schema retry names
+the declared field that failed, for example `$.findings[0].text: type validation
+failed`, instead of `$.*[0].*`. Only keys the schema declares are named; model-
+written keys stay `$.*`. Changing the option changes the workflow fingerprint.
 One refused finding may be repaired; exhaustion blocks without accepting it.
 It pauses for explicit human acceptance. Reconstruct with the same workflow and
 `checks.validators()` registry, then use public `Harness.resume(choice='accept')`

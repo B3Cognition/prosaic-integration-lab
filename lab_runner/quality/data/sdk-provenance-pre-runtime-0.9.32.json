@@ -1,0 +1,31 @@
+{
+  "artifacts": [
+    {
+      "distribution": "b3-prosaic",
+      "sha256": "c7f7a3292952d70513da485bd87360e0bf94a3cc50d49b3deadb85a0e7d29a76",
+      "version": "0.5.1"
+    },
+    {
+      "distribution": "b3-prosaic-runtime",
+      "sha256": "fe4f2e4f7ab646bf514c4812d18304e0fc53fd1382f8ab6a717afcbd42fb0464",
+      "version": "0.9.31"
+    },
+    {
+      "distribution": "b3-prosaic-runtime-postgres",
+      "sha256": "5f29ce5b0a1cb3ce4ee41f44c50e322b5b1af73cbe186ecadc428f81ccc7b5ca",
+      "version": "0.3.0"
+    },
+    {
+      "distribution": "b3-prosaic-harness",
+      "sha256": "8755f1806c97e9d05c27c2bb901dbf0beacc299c79b621887923fe92c74c6c1f",
+      "version": "0.9.22"
+    },
+    {
+      "distribution": "b3-prosaic-harness-postgres",
+      "sha256": "1927ce1481aa8985c7a5aefe762c507fd38a277211ebd64f33192fe93879f9e2",
+      "version": "0.4.6"
+    }
+  ],
+  "manifestDigest": "3c38ad4ee3ca10c0b0b79dc57cca417136c3913b2c870166a5b5e40afdc46f13",
+  "version": 1
+}

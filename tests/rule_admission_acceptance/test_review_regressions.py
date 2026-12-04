@@ -129,7 +129,7 @@ def path_setting(lab, tmp_path):
 def superseded(lab, tmp_path):
     project = lab.copy_project(tmp_path)
     companion = lab.path(project, lab.companion)
-    tag = '<!-- enforce: value_in_tool_output(stage=final, on_violation=fail) -->'
+    tag = '<!-- enforce: value_in_tool_output(numbers="all", stage=final, on_violation=fail) -->'
     companion.write_text(companion.read_text() + f'- Never quote an unlisted fee. {tag}\n')
     return project
 

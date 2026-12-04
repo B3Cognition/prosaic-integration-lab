@@ -3,7 +3,7 @@
 import pytest
 
 SEEN = 'args_reference_seen_ids(keys=[recordId], stage=before_tool, on_violation=fail)'
-VALUES = 'value_in_tool_output(stage=final, on_violation=retry)'
+VALUES = 'value_in_tool_output(numbers="all", stage=final, on_violation=retry)'
 
 
 def test_runtime_yml_declares_the_action_form_and_the_pinned_form():
@@ -20,7 +20,7 @@ def test_blueprint_prose_meets_the_floor_and_may_tighten_it(lab, provider, tmp_p
     from lab_runner.rule_admission.blueprint import host
 
     tightened = lab.copy_project(
-        tmp_path, {lab.agent: [(VALUES, 'value_in_tool_output(stage=final, on_violation=fail)')]}
+        tmp_path, {lab.agent: [(VALUES, 'value_in_tool_output(numbers="all", stage=final, on_violation=fail)')]}
     )
     for project in (None, tightened):
         config = host.load_config(base_url=provider.url)
